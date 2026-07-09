@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DayBook Productivity Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E7E3D4; --card:#FFFFFF; --card-2:#F1EEE3; --ink:#232A2E; --ink-soft:#6B7570;
+  --line: rgba(35,42,46,0.10); --pine:#2F6F5E; --brass:#B98A3D; --plum:#7A4B6B; --danger:#a3432f;
+  --shadow: 0 10px 30px -12px rgba(30,30,20,0.25);
+  --sky-a:#F2E4C8;
+}
+body.dark{
+  --bg:#14181A; --card:#1E2426; --card-2:#262D2F; --ink:#EDE9DE; --ink-soft:#93A199;
+  --line: rgba(237,233,222,0.08); --pine:#6FBBA2; --brass:#E0B36A; --plum:#C08FB0; --danger:#e08268;
+  --shadow: 0 10px 30px -12px rgba(0,0,0,0.6);
+  --sky-a:#171A25;
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{ height:100%; width:100%; }
+body{
+  font-family:"Poppins", sans-serif; color:var(--ink);
+  background: radial-gradient(ellipse 120% 60% at 50% -10%, var(--sky-a), transparent 55%), var(--bg);
+  transition: background-color .6s ease, color .3s ease;
+}
+button{ font-family:inherit; cursor:pointer; }
+main{ height:100%; width:100%; }
+.main{ min-height:100vh; width:100%; display:flex; flex-direction:column; }
+
+/* ---------- Nav ---------- */
+nav{ width:100%; display:flex; justify-content:space-between; align-items:center; padding:1.2rem 3rem; background:transparent; }
+nav h1{ font-size:1.5rem; font-weight:700; letter-spacing:-0.01em; }
+nav div.nav-right{ display:flex; gap:1rem; align-items:center; }
+.dark-mode-toggle{ padding:4px; background:var(--card); border-radius:30px; display:flex; gap:0.25rem; box-shadow:var(--shadow); }
+.dark-mode-toggle button{ background:transparent; font-size:1rem; border:none; border-radius:50%; width:34px; height:34px; color:var(--ink-soft); transition:background .2s,color .2s; }
+.dark-mode-toggle button.active{ background:var(--ink); color:var(--card); }
+nav div.nav-right a{ text-decoration:none; }
+nav div.nav-right a i{ font-size:1.2rem; background:var(--card); padding:0.7rem; border-radius:50%; color:var(--ink); box-shadow:var(--shadow); }
+
+/* ---------- Stage layout ---------- */
+.container-1{ flex:1; width:100%; display:flex; align-items:stretch; justify-content:center; gap:1.25rem; padding:0.5rem 3rem 2.5rem; flex-wrap:wrap; }
+
+#part-1{
+  flex:1 1 480px; max-width:640px; min-height:60vh; background:var(--card); border-radius:18px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; padding:2rem; gap:1.5rem;
+}
+.stage-clock{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:3rem; line-height:1; }
+.stage-date{ color:var(--ink-soft); font-size:0.9rem; text-transform:uppercase; letter-spacing:0.04em; margin-top:0.4rem; }
+.stage-greeting{ color:var(--ink-soft); font-size:0.95rem; margin-top:0.6rem; }
+.day-arc{ height:26px; margin-top:0.5rem; }
+.day-arc svg{ width:100%; height:100%; display:block; }
+.day-arc-track{ fill:none; stroke:var(--line); stroke-width:2; }
+.day-arc-fill{ fill:none; stroke:var(--pine); stroke-width:2; stroke-linecap:round; opacity:.6; }
+.day-arc-dot{ fill:var(--brass); }
+.day-arc-label{ font-size:0.6rem; fill:var(--ink-soft); font-family:'IBM Plex Mono',monospace; }
+
+.weather-box{ background:var(--card-2); border-radius:14px; padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; margin-top:auto; }
+.weather-main{ display:flex; align-items:center; gap:1rem; }
+.weather-temp{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:2.2rem; }
+.weather-meta{ font-size:0.85rem; color:var(--ink-soft); line-height:1.5; }
+.weather-place{ font-weight:600; color:var(--ink); }
+.weather-tag{ font-family:'IBM Plex Mono',monospace; font-size:0.6rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); }
+.weather-search{ display:flex; gap:0.5rem; }
+.weather-search input{ flex:1; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:0.55rem 0.7rem; font-size:0.85rem; outline:none; }
+.weather-search input:focus{ border-color:var(--pine); }
+.icon-btn{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:0.55rem 0.7rem; font-size:0.85rem; }
+
+#part-2{
+  flex:0 0 auto; min-height:60vh; width:6.5rem; background:var(--card); border-radius:18px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.4rem; padding:1.5rem 0;
+}
+.rail-btn{
+  height:3.6rem; width:3.6rem; border-radius:50%; background:var(--card-2); border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center; color:var(--ink); font-size:1.35rem;
+  transition: background .15s, color .15s, transform .15s;
+}
+.rail-btn:hover{ background:var(--pine); color:#fff; transform:translateY(-2px); }
+.rail-btn span{ display:none; }
+
+/* ---------- Overlay panels (shared) ---------- */
+.panel-overlay{
+  position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+  background: rgba(20,22,20,0.42); backdrop-filter: blur(2px); z-index:50; padding:1.5rem;
+}
+.panel-overlay.open{ display:flex; }
+.panel-card{
+  background:var(--card); border-radius:16px; box-shadow:0 20px 50px -15px rgba(0,0,0,0.4);
+  padding:1.75rem; width:100%; max-width:460px; max-height:85vh; overflow-y:auto;
+  display:flex; flex-direction:column; gap:1rem;
+}
+.panel-head{ display:flex; align-items:center; justify-content:space-between; gap:0.75rem; }
+.panel-head h2{ font-size:1.15rem; font-weight:600; display:flex; align-items:center; gap:0.6rem; }
+.tag{ font-family:'IBM Plex Mono',monospace; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); font-weight:500; }
+.close-btn{ background:var(--card-2); border:none; color:var(--ink-soft); width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; }
+.close-btn:hover{ color:var(--danger); }
+
+/* Quote */
+#quoteText{ font-family:'Poppins',serif; font-style:italic; font-size:1.25rem; line-height:1.55; color:var(--ink); }
+.quote-foot{ display:flex; align-items:center; justify-content:space-between; }
+.quote-author{ color:var(--pine); font-size:0.85rem; font-weight:600; }
+
+/* Buttons */
+.btn{ border:1px solid var(--line); background:var(--card-2); color:var(--ink); border-radius:10px; padding:0.55rem 0.95rem; font-size:0.82rem; font-weight:600; transition:background .15s,color .15s,border-color .15s; }
+.btn:hover{ border-color:var(--pine); color:var(--pine); }
+.btn.primary{ background:var(--pine); color:#fff; border-color:var(--pine); }
+.btn.primary:hover{ opacity:0.9; color:#fff; }
+
+/* Goals & Todo */
+.goal-progress{ height:8px; border-radius:999px; background:var(--card-2); overflow:hidden; }
+.goal-progress-fill{ height:100%; background:var(--brass); width:0%; transition:width .4s ease; }
+.goal-list, .todo-list{ list-style:none; display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; }
+.goal-item, .todo-item{ display:flex; align-items:center; gap:10px; background:var(--card-2); border-radius:10px; padding:9px 11px; font-size:0.88rem; }
+.goal-item.done span, .todo-item.done span{ text-decoration:line-through; color:var(--ink-soft); }
+.goal-item input[type=checkbox], .todo-item input[type=checkbox]{ width:17px; height:17px; accent-color:var(--brass); flex-shrink:0; }
+.todo-item input[type=checkbox]{ accent-color:var(--pine); }
+.item-text{ flex:1; word-break:break-word; }
+.remove-btn{ border:none; background:transparent; color:var(--ink-soft); font-size:1rem; padding:2px 4px; }
+.remove-btn:hover{ color:var(--danger); }
+.add-row{ display:flex; gap:6px; }
+.add-row input{ flex:1; border:1px solid var(--line); background:var(--card-2); color:var(--ink); border-radius:10px; padding:8px 10px; font-size:0.85rem; outline:none; }
+.add-row input:focus{ border-color:var(--brass); }
+.empty-hint{ color:var(--ink-soft); font-size:0.82rem; padding:6px 2px; }
+
+/* Planner */
+.planner-list{ display:flex; flex-direction:column; gap:6px; max-height:340px; overflow-y:auto; }
+.planner-row{ display:flex; align-items:center; gap:10px; }
+.planner-hour{ font-family:'IBM Plex Mono',monospace; font-size:0.72rem; color:var(--ink-soft); width:52px; flex-shrink:0; }
+.planner-row input{ flex:1; border:1px solid transparent; background:var(--card-2); color:var(--ink); border-radius:8px; padding:7px 9px; font-size:0.82rem; outline:none; }
+.planner-row input:focus{ border-color:var(--plum); background:var(--card); }
+.planner-row input:not(:placeholder-shown){ border-left:3px solid var(--plum); }
+
+/* Pomodoro */
+.pomo-wrap{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+.pomo-ring{ position:relative; width:170px; height:170px; }
+.pomo-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.pomo-track{ fill:none; stroke:var(--card-2); stroke-width:10; }
+.pomo-fill{ fill:none; stroke:var(--plum); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
+.pomo-time{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:2rem; font-weight:600; }
+.pomo-mode{ font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); }
+.pomo-controls{ display:flex; gap:8px; }
+.pomo-cycles{ font-size:0.75rem; color:var(--ink-soft); }
+
+::-webkit-scrollbar{ width:7px; }
+::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; }
+
+@media (max-width: 860px){
+  nav{ padding:1rem 1.25rem; }
+  .container-1{ flex-direction:column; padding:0.5rem 1.25rem 2rem; }
+  #part-1{ max-width:none; min-height:auto; }
+  #part-2{ width:100%; min-height:auto; flex-direction:row; padding:1rem; }
+}
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+
+</head>
+<body>
+<main>
+
+  <div class="main">
+    <nav>
+      <h1>Daybook</h1>
+      <div class="nav-right">
+        <div class="dark-mode-toggle" id="themeToggle">
+          <button id="sun" data-mode="light" title="Light mode">☀︎</button>
+          <button id="moon" data-mode="dark" title="Dark mode">☾</button>
+        </div>
+        <a href="https://github.com/thakormahendra4-art/daybook-productivity-dashboard#" title="Source"><i class="ri-github-fill"></i></a>
+      </div>
+    </nav>
+
+    <div class="container-1">
+
+      <div id="part-1">
+        <div>
+          <div class="stage-clock" id="clock">00:00:00</div>
+          <div class="stage-date" id="dateLine">Loading date…</div>
+          <div class="stage-greeting" id="greeting">Welcome back.</div>
+          <div class="day-arc" id="dayArc" aria-hidden="true"></div>
+        </div>
+
+        <div class="weather-box">
+          <div class="weather-main" id="weatherBody">
+            <div class="weather-meta">Detecting location…</div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span class="weather-tag" id="weatherTag">live</span>
+            <div class="weather-search">
+              <input type="text" id="citySearch" placeholder="Search a city…" />
+              <button class="icon-btn" id="locateBtn" title="Use my location"><i class="ri-map-pin-line"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="part-2">
+        <button class="rail-btn" id="btn-motivation" title="Motivation"><i class="ri-lightbulb-flash-line"></i></button>
+        <button class="rail-btn" id="btn-goals" title="Daily Goals"><i class="ri-flag-2-line"></i></button>
+        <button class="rail-btn" id="btn-todo" title="Todo List"><i class="ri-checkbox-circle-line"></i></button>
+        <button class="rail-btn" id="btn-planner" title="Daily Planner"><i class="ri-calendar-2-line"></i></button>
+        <button class="rail-btn" id="btn-timer" title="Pomodoro Timer"><i class="ri-timer-2-line"></i></button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= Motivation ================= -->
+  <section id="quote-container" class="panel-overlay">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="ri-lightbulb-flash-line"></i> Today's nudge</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="tag">MOTIVATION</span>
+          <button class="close-btn" data-close="quote-container"><i class="ri-close-large-line"></i></button>
+        </div>
+      </div>
+      <div id="quoteText">Loading a thought worth keeping…</div>
+      <div class="quote-foot">
+        <span class="quote-author" id="quoteAuthor"></span>
+        <button class="btn" id="newQuoteBtn">Next quote →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Daily Goals ================= -->
+  <section id="goals-container" class="panel-overlay">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="ri-flag-2-line"></i> Daily goals</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="tag" id="goalsTag">0 / 0</span>
+          <button class="close-btn" data-close="goals-container"><i class="ri-close-large-line"></i></button>
+        </div>
+      </div>
+      <div class="goal-progress"><div class="goal-progress-fill" id="goalProgressFill"></div></div>
+      <ul class="goal-list" id="goalList"></ul>
+      <div class="add-row">
+        <input type="text" id="goalInput" placeholder="Add a goal for today…" maxlength="80" />
+        <button class="btn primary" id="addGoalBtn">Add</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Todo List ================= -->
+  <section id="todo-container" class="panel-overlay">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="ri-checkbox-circle-line"></i> Todo list</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="tag" id="todoTag">0 open</span>
+          <button class="close-btn" data-close="todo-container"><i class="ri-close-large-line"></i></button>
+        </div>
+      </div>
+      <ul class="todo-list" id="todoItemsList"></ul>
+      <div class="add-row">
+        <input type="text" id="todoInput" placeholder="Add a task…" maxlength="120" />
+        <button class="btn primary" id="addTodoBtn">Add</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Daily Planner ================= -->
+  <section id="planner-container" class="panel-overlay">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="ri-calendar-2-line"></i> Daily planner</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="tag" id="plannerTag"></span>
+          <button class="close-btn" data-close="planner-container"><i class="ri-close-large-line"></i></button>
+        </div>
+      </div>
+      <div class="planner-list" id="plannerList"></div>
+    </div>
+  </section>
+
+  <!-- ================= Pomodoro Timer ================= -->
+  <section id="timer-container" class="panel-overlay">
+    <div class="panel-card">
+      <div class="panel-head">
+        <h2><i class="ri-timer-2-line"></i> Pomodoro timer</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="tag pomo-cycles" id="pomoCyclesTag">0 done today</span>
+          <button class="close-btn" data-close="timer-container"><i class="ri-close-large-line"></i></button>
+        </div>
+      </div>
+      <div class="pomo-wrap">
+        <div class="pomo-ring">
+          <svg viewBox="0 0 120 120">
+            <circle class="pomo-track" cx="60" cy="60" r="52"></circle>
+            <circle class="pomo-fill" id="pomoFill" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="pomo-time" id="pomoTime">25:00</div>
+        </div>
+        <div class="pomo-mode" id="pomoMode">Focus session</div>
+        <div class="pomo-controls">
+          <button class="btn primary" id="pomoStart">Start</button>
+          <button class="btn" id="pomoReset">Reset</button>
+          <button class="btn" id="pomoSkip">Skip</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<script>
+
+  /*to select at id or class sortly using this $ = document.querySelector $$ =document.querySelectorAll */
+  const $ = (sel, el=document) => el.querySelector(sel);
+  const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+  const todayKey = () => new Date().toISOString().slice(0,10);
+
+  /*to store data in local Storage*/
+  const store = {
+    get(key, fallback){ try{ const v = localStorage.getItem(key); return v===null? fallback : JSON.parse(v); }catch(e){ return fallback; } },
+    set(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+  };
+
+
+  function openPanel(id){ $('#'+id).classList.add('open'); }
+  function closePanel(id){ $('#'+id).classList.remove('open'); }
+  $('#btn-motivation').addEventListener('click', () => openPanel('quote-container'));
+  $('#btn-goals').addEventListener('click', () => openPanel('goals-container'));
+  $('#btn-todo').addEventListener('click', () => openPanel('todo-container'));
+  $('#btn-planner').addEventListener('click', () => openPanel('planner-container'));
+  $('#btn-timer').addEventListener('click', () => openPanel('timer-container'));
+  
+  /*this ise for close btn*/
+  $$('[data-close]').forEach(btn => btn.addEventListener('click', () => closePanel(btn.dataset.close)));
+
+  /*this is for anywere we click in web page to close the page*/
+  $$('.panel-overlay').forEach(ov => ov.addEventListener('click', e => { if(e.target === ov) ov.classList.remove('open'); }));
+
+  /*when click the Esc then it can close the page*/
+ document.addEventListener('keydown', e => { if(e.key === 'Escape'){ $$('.panel-overlay.open').forEach(ov => ov.classList.remove('open')); } });
+
+
+/* ============ Theme ============ */
+   /*function applyTheme(mode) {
+    document.body.classList.toggle('dark', mode === 'dark');
+
+    document.querySelectorAll('#themeToggle button').forEach(button => {
+        button.classList.toggle('active', button.dataset.mode === mode);
+    });
+
+    localStorage.setItem('daybook_theme', JSON.stringify(mode));
+}
+
+  const savedTheme =
+      JSON.parse(localStorage.getItem('daybook_theme')) ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light');
+
+  applyTheme(savedTheme);
+
+  document.querySelectorAll('#themeToggle button').forEach(button => {
+      button.addEventListener('click', () => {
+          applyTheme(button.dataset.mode);
+          tick();
+      });
+  });*/
+
+  function applyTheme(mode){
+    document.body.classList.toggle('dark', mode === 'dark');
+    $$('#themeToggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    store.set('daybook_theme', mode);
+  }
+  const savedTheme = store.get('daybook_theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(savedTheme);
+  $$('#themeToggle button').forEach(btn => btn.addEventListener('click', () => { applyTheme(btn.dataset.mode); tick(); }));
+
+
+
+
+ /* ============ Clock / date / greeting / day-arc / dynamic sky ============ */
+  const clockEl = $('#clock'), dateLineEl = $('#dateLine'), greetingEl = $('#greeting');
+  const skyStops = { dawn:'#F2E4C8', day:'#DDEFEA', dusk:'#F1CDB3', night:'#171A25' };
+  const skyStopsDark = { dawn:'#2A2418', day:'#1E2B2A', dusk:'#2A1E22', night:'#0E1016' };
+  function periodFor(h){ if(h>=5&&h<8) return 'dawn'; if(h>=8&&h<17) return 'day'; if(h>=17&&h<20) return 'dusk'; return 'night'; }
+  function greetingFor(h){
+    if(h<5) return "Burning the midnight oil? Rest is productive too.";
+    if(h<12) return "Good morning. Let's shape the day.";
+    if(h<17) return "Good afternoon. Keep the momentum going.";
+    if(h<21) return "Good evening. Time to wind toward a close.";
+    return "Late one tonight — a short list beats a long one.";
+  }
+
+  function drawDayArc(h,m){
+    const r=420, cx=500, cy=44;
+    const pct=(h*60+m)/1440;
+    const angle=Math.PI-pct*Math.PI;
+    const x=cx+r*Math.cos(angle), y=cy-r*Math.sin(angle)*0.16;
+    const pathD=`M ${cx-r} ${cy} A ${r} ${r*0.16} 0 0 1 ${cx+r} ${cy}`;
+    const fillLen=1300*pct;
+    return `<svg viewBox="0 0 1000 30" preserveAspectRatio="none">
+      <path class="day-arc-track" d="${pathD}"></path>
+      <path class="day-arc-fill" d="${pathD}" stroke-dasharray="1300" stroke-dashoffset="${1300-fillLen}"></path>
+      <circle class="day-arc-dot" cx="${x}" cy="${y+14}" r="5"></circle>
+    </svg>`;
+  }
+
+  function tick(){
+    const now=new Date(); const h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+    clockEl.textContent=[h,m,s].map(n=>String(n).padStart(2,'0')).join(':');
+    dateLineEl.textContent=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    const period=periodFor(h);
+    const isDark=document.body.classList.contains('dark');
+    document.body.style.setProperty('--sky-a', isDark? skyStopsDark[period] : skyStops[period]);
+    if(s===0 || !tick._arc){ $('#dayArc').innerHTML=drawDayArc(h,m); tick._arc=true; }
+    if(!tick._greeted){ greetingEl.textContent=greetingFor(h); tick._greeted=true; }
+  }
+  tick(); setInterval(tick,1000);
+
+
+   /* ============ Weather ============ */
+  const weatherBody=$('#weatherBody'), citySearch=$('#citySearch'), locateBtn=$('#locateBtn'), weatherTag=$('#weatherTag');
+  const WMO={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',
+    51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',
+    66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',
+    80:'Light showers',81:'Showers',82:'Violent showers',85:'Snow showers',86:'Heavy snow showers',
+    95:'Thunderstorm',96:'Thunderstorm + hail',99:'Severe thunderstorm'};
+  function renderWeatherLoading(){ weatherBody.innerHTML='<div class="weather-meta">Fetching forecast…</div>'; }
+  function renderWeatherError(msg){ weatherBody.innerHTML=`<div class="weather-meta">${msg}</div>`; }
+  function renderWeather(place, temp, code, wind, simulated){
+    const desc = WMO[code] || 'Unknown conditions';
+    weatherBody.innerHTML = `
+      <div class="weather-temp">${Math.round(temp)}°C</div>
+      <div class="weather-meta"><div class="weather-place">${place}</div><div>${desc} · Wind ${Math.round(wind)} km/h</div></div>`;
+    weatherTag.textContent = simulated ? 'offline demo' : 'live';
+  }
+  function seededRandom(seed){ let x=Math.sin(seed)*10000; return x-Math.floor(x); }
+  function hashString(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return h; }
+  function simulateWeather(place){
+    const seed=hashString(place+todayKey());
+    const codes=[0,1,2,3,45,51,61,80,95];
+    const temp=12+seededRandom(seed)*22;
+    const code=codes[Math.floor(seededRandom(seed+1)*codes.length)];
+    const wind=4+seededRandom(seed+2)*26;
+    renderWeather(place,temp,code,wind,true);
+  }
+  async function fetchWithTimeout(url,ms){
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),ms);
+    try{ return await fetch(url,{signal:ctrl.signal}); } finally{ clearTimeout(t); }
+  }
+  async function fetchWeatherFor(lat,lon,place){
+    renderWeatherLoading();
+    try{
+      const res=await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`,6000);
+      const data=await res.json();
+      if(!data.current_weather) throw new Error('no data');
+      const c=data.current_weather;
+      renderWeather(place, c.temperature, c.weathercode, c.windspeed, false);
+    }catch(e){ simulateWeather(place); }
+  }
+  async function searchCity(name){
+    renderWeatherLoading();
+    try{
+      const geoRes=await fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1`,6000);
+      const geo=await geoRes.json();
+      if(!geo.results || !geo.results.length){ renderWeatherError('City not found. Try a different spelling.'); return; }
+      const r=geo.results[0];
+      const place=[r.name,r.admin1,r.country].filter(Boolean).join(', ');
+      fetchWeatherFor(r.latitude, r.longitude, place);
+    }catch(e){ simulateWeather(name); }
+  }
+  async function reverseGeocode(lat,lon){
+    try{
+      const res=await fetchWithTimeout(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}`,5000);
+      const data=await res.json();
+      if(data.results && data.results.length){ const r=data.results[0]; return [r.name,r.admin1,r.country].filter(Boolean).join(', '); }
+    }catch(e){}
+    return 'Your location';
+  }
+  function useMyLocation(){
+    if(!navigator.geolocation){ simulateWeather('Your area'); return; }
+    renderWeatherLoading();
+    const fallbackTimer=setTimeout(()=>simulateWeather('Your area'),7000);
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      clearTimeout(fallbackTimer);
+      const {latitude,longitude}=pos.coords;
+      const place=await reverseGeocode(latitude,longitude);
+      fetchWeatherFor(latitude,longitude,place);
+    }, ()=>{ clearTimeout(fallbackTimer); simulateWeather('Your area'); }, { timeout:6000 });
+  }
+  locateBtn.addEventListener('click', useMyLocation);
+  citySearch.addEventListener('keydown', e=>{ if(e.key==='Enter' && citySearch.value.trim()){ searchCity(citySearch.value.trim()); } });
+  useMyLocation();
+
+
+/* ============ Motivation quotes ============ */
+  const quotes = [
+    ["Small steps, repeated daily, outrun big plans left undone.", "Daybook"],
+    ["Discipline is choosing between what you want now and what you want most.", "Unknown"],
+    ["Done is a direction, not a destination.", "Daybook"],
+    ["Clarity comes from action, not thought.", "Marie Forleo"],
+    ["The secret of getting ahead is getting started.", "Mark Twain"],
+    ["Focus on being productive instead of busy.", "Tim Ferriss"],
+    ["Your future is created by what you do today, not tomorrow.", "Robert Kiyosaki"],
+    ["A goal without a plan is just a wish.", "Antoine de Saint-Exupéry"],
+    ["Well begun is half done.", "Aristotle"],
+    ["Motivation gets you started. Habit keeps you going.", "Jim Ryun"],
+    ["Slow progress is still progress.", "Daybook"],
+    ["One task, fully finished, beats five tasks half-done.", "Daybook"]
+  ];
+
+let quoteIdx = store.get('daybook_quote_idx', Math.floor(Math.random()*quotes.length));
+
+function renderQuote(){
+
+ const [text,author] = quotes[quoteIdx % quotes.length]
+
+  $('#quoteText').textContent = `"${text}"`
+  $('#quoteAuthor').textContent = `${author}`
+}
+renderQuote();
+
+$('#newQuoteBtn').addEventListener("click",()=>{
+  quoteIdx = (quoteIdx + 1 + Math.floor(Math.random()*3) % quotes.length)
+  store.set('daybook_quote_idx',quoteIdx)
+  renderQuote();
+})
+
+/* ============ Daily Goals ============ */
+
+const goalInput = $("#goalInput");
+const addGoalBtn = $("#addGoalBtn");
+const goalList = $("#goalList");
+const goalProgressFill = $("#goalProgressFill");
+const goalsTag = $("#goalsTag");
+
+// Load goals from localStorage
+let goals = store.get("daybook_goals", []);
+
+function saveGoals() {
+  store.set("daybook_goals", goals);
+}
+
+function updateGoalProgress() {
+  const total = goals.length;
+  const completed = goals.filter(goal => goal.done).length;
+
+  goalsTag.textContent = `${completed} / ${total}`;
+
+  const percent = total === 0 ? 0 : (completed / total) * 100;
+  goalProgressFill.style.width = percent + "%";
+}
+
+function renderGoals() {
+
+  goalList.innerHTML = "";
+
+  if (goals.length === 0) {
+    goalList.innerHTML = `
+      <p class="empty-hint">No goals yet. Add one below.</p>
+    `;
+    updateGoalProgress();
+    return;
+  }
+
+  goals.forEach((goal, index) => {
+
+    const li = document.createElement("li");
+    li.className = `goal-item ${goal.done ? "done" : ""}`;
+
+    li.innerHTML = `
+      <input type="checkbox" ${goal.done ? "checked" : ""}>
+      <span class="item-text">${goal.text}</span>
+      <button class="remove-btn">
+        <i class="ri-delete-bin-line"></i>
+      </button>
+    `;
+
+    // Toggle completed
+    li.querySelector("input").addEventListener("change", () => {
+      goals[index].done = !goals[index].done;
+      saveGoals();
+      renderGoals();
+    });
+
+    // Delete goal
+    li.querySelector(".remove-btn").addEventListener("click", () => {
+      goals.splice(index, 1);
+      saveGoals();
+      renderGoals();
+    });
+
+    goalList.appendChild(li);
+  });
+
+  updateGoalProgress();
+}
+
+// Add new goal
+function addGoal() {
+
+  const text = goalInput.value.trim();
+
+  if (!text) return;
+
+  goals.push({
+    text,
+    done: false
+  });
+
+  saveGoals();
+  renderGoals();
+
+  goalInput.value = "";
+  goalInput.focus();
+}
+
+addGoalBtn.addEventListener("click", addGoal);
+
+goalInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    addGoal();
+  }
+});
+renderGoals();
+
+/* ============ Todo List ============ */
+
+const todoInput = $("#todoInput");
+const addTodoBtn = $("#addTodoBtn");
+const todoItemsList = $("#todoItemsList");
+const todoTag = $("#todoTag");
+
+let todos = store.get("daybook_todos", []);
+
+function saveTodos() {
+    store.set("daybook_todos", todos);
+}
+
+function updateTodoTag() {
+    const open = todos.filter(todo => !todo.done).length;
+    todoTag.textContent = `${open} open`;
+}
+
+function renderTodos() {
+
+    todoItemsList.innerHTML = "";
+
+    if (todos.length === 0) {
+        todoItemsList.innerHTML = `
+            <p class="empty-hint">No tasks yet.</p>
+        `;
+        updateTodoTag();
+        return;
+    }
+
+    todos.forEach((todo, index) => {
+
+        const li = document.createElement("li");
+        li.className = `todo-item ${todo.done ? "done" : ""}`;
+
+        li.innerHTML = `
+            <input type="checkbox" ${todo.done ? "checked" : ""}>
+            <span class="item-text">${todo.text}</span>
+            <button class="remove-btn">
+                <i class="ri-delete-bin-line"></i>
+            </button>
+        `;
+
+        li.querySelector("input").addEventListener("change", () => {
+            todos[index].done = !todos[index].done;
+            saveTodos();
+            renderTodos();
+        });
+
+        li.querySelector(".remove-btn").addEventListener("click", () => {
+            todos.splice(index, 1);
+            saveTodos();
+            renderTodos();
+        });
+
+        todoItemsList.appendChild(li);
+    });
+
+    updateTodoTag();
+}
+
+function addTodo() {
+
+    const text = todoInput.value.trim();
+
+    if (!text) return;
+
+    todos.push({
+        text,
+        done: false
+    });
+
+    saveTodos();
+    renderTodos();
+
+    todoInput.value = "";
+    todoInput.focus();
+}
+
+addTodoBtn.addEventListener("click", addTodo);
+
+todoInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        addTodo();
+    }
+});
+
+renderTodos();
+
+/* ============ Daily Planner ============ */
+
+const plannerList = $("#plannerList");
+const plannerTag = $("#plannerTag");
+
+// Planner hours
+const hours = [
+  "06:00 AM", "07:00 AM", "08:00 AM", "09:00 AM",
+  "10:00 AM", "11:00 AM", "12:00 PM", "01:00 PM",
+  "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM",
+  "06:00 PM", "07:00 PM", "08:00 PM", "09:00 PM",
+  "10:00 PM"
+];
+
+// Every day has its own planner
+
+const plannerKey = `daybook_planner_${todayKey()}`;
+
+let plannerData = store.get(plannerKey, {});
+
+plannerTag.textContent = new Date().toLocaleDateString(undefined, {
+  weekday: "long",
+  day: "numeric",
+  month: "short"
+});
+
+function renderPlanner() {
+
+  plannerList.innerHTML = "";
+
+  hours.forEach(hour => {
+
+    const row = document.createElement("div");
+    row.className = "planner-row";
+
+    const label = document.createElement("span");
+    label.className = "planner-hour";
+    label.textContent = hour;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "Add your plan...";
+    input.value = plannerData[hour] || "";
+
+    // Auto Save
+    input.addEventListener("input", () => {
+      plannerData[hour] = input.value;
+      store.set(plannerKey, plannerData);
+    });
+
+    row.appendChild(label);
+    row.appendChild(input);
+
+    plannerList.appendChild(row);
+
+  });
+
+}
+
+renderPlanner();
+
+
+/* ============ Pomodoro Timer ============ */
+
+const pomoTime = $("#pomoTime");
+const pomoFill = $("#pomoFill");
+const pomoMode = $("#pomoMode");
+const pomoCyclesTag = $("#pomoCyclesTag");
+
+const startBtn = $("#pomoStart");
+const resetBtn = $("#pomoReset");
+const skipBtn = $("#pomoSkip");
+
+const radius = 52;
+const circumference = 2 * Math.PI * radius;
+
+pomoFill.style.strokeDasharray = circumference;
+pomoFill.style.strokeDashoffset = 0;
+
+let focusTime = 25 * 60;
+let breakTime = 5 * 60;
+
+let duration = focusTime;
+let remaining = duration;
+
+let timer = null;
+let running = false;
+
+let isFocus = true;
+
+let completedCycles = store.get("daybook_cycles", 0);
+
+pomoCyclesTag.textContent = `${completedCycles} done today`;
+
+function format(seconds) {
+
+    const min = Math.floor(seconds / 60);
+    const sec = seconds % 60;
+
+    return `${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+}
+
+function updateTimerUI() {
+
+    pomoTime.textContent = format(remaining);
+
+    const progress = remaining / duration;
+
+    pomoFill.style.strokeDashoffset =
+        circumference * (1 - progress);
+
+    pomoMode.textContent = isFocus
+        ? "Focus Session"
+        : "Break Time";
+}
+
+function startTimer() {
+
+    if (running) return;
+
+    running = true;
+
+    startBtn.textContent = "Running...";
+
+    timer = setInterval(() => {
+
+        remaining--;
+
+        updateTimerUI();
+
+        if (remaining <= 0) {
+
+            clearInterval(timer);
+
+            running = false;
+
+            if (isFocus) {
+
+                completedCycles++;
+
+                store.set("daybook_cycles", completedCycles);
+
+                pomoCyclesTag.textContent =
+                    `${completedCycles} done today`;
+
+                duration = breakTime;
+
+            } else {
+
+                duration = focusTime;
+            }
+
+            isFocus = !isFocus;
+
+            remaining = duration;
+
+            updateTimerUI();
+
+            startBtn.textContent = "Start";
+        }
+
+    },1000);
+
+}
+
+function resetTimer() {
+
+    clearInterval(timer);
+
+    running = false;
+
+    duration = isFocus ? focusTime : breakTime;
+
+    remaining = duration;
+
+    startBtn.textContent = "Start";
+
+    updateTimerUI();
+}
+
+function skipSession() {
+
+    clearInterval(timer);
+
+    running = false;
+
+    if(isFocus){
+
+        completedCycles++;
+
+        store.set("daybook_cycles",completedCycles);
+
+        pomoCyclesTag.textContent =
+            `${completedCycles} done today`;
+
+        duration = breakTime;
+
+    }else{
+
+        duration = focusTime;
+    }
+
+    isFocus = !isFocus;
+
+    remaining = duration;
+
+    startBtn.textContent = "Start";
+
+    updateTimerUI();
+}
+
+startBtn.addEventListener("click", startTimer);
+
+resetBtn.addEventListener("click", resetTimer);
+
+skipBtn.addEventListener("click", skipSession);
+
+updateTimerUI();
+
+</script>
+
+</body>
+</html>
